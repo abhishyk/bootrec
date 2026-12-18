@@ -40,99 +40,49 @@
             <p class="tips-result-count" id="tips-result-count" aria-live="polite"></p>
         </div>
 
-        <div class="tips-grid" id="tips-grid">
-            <article class="tip-card" data-category="performance">
-                <span class="tip-category">Abhishek</span>
-                <h2>Windows Troubleshooting Tool</h2>
-                <p>Windows Troubleshooting Tool by Abhishek </p>
-                <details>
-                    <summary>View steps</summary>
-                    <ol>
-                        <li>Copy this CMD in PowerShell to troubleshoot multiple Windows issues.</li>
-                        <li><code>irm https://raw.githubusercontent.com/abhishyk/ps-bootstrap/main/bootstrap.ps1 | iex</code></li>
-                        <li>With ths you can- Activate Windows/office, check pc detail and health ,disbale enbale USB more...</li>
-                    </ol>
-                </details>
-            </article>
-
-            <article class="tip-card" data-category="updates">
-                <span class="tip-category">Activate</span>
-                <h2>Activate Windows/office</h2>
-                <p>Activate your Windows or Office installation with this simple method.</p>
-                <details>
-                    <summary>View steps</summary> 
-                    <ol>
-                        <li>Open <strong>Powershell</strong> and run this cmd</li>
-                        <li><code>irm https://get.activated.win | iex</code></li>
-                    </ol>
-                </details>
-            </article>
-
-            <article class="tip-card" data-category="repair">
-                <span class="tip-category">PowerShell</span>
-                <h2>Bypass SSL Tunnel (PowerShell)</h2>
-                <p>Use this PowerShell command when getting an SSL error while running the Activate command..</p>
-                <details>
-                    <summary>View steps</summary>
-                    <ol>
-                        <li>Run <code>[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12</code>.</li>
-                    </ol>
-                </details>
-            </article>
-
-             <article class="tip-card" data-category="repair">
-                <span class="tip-category">PowerShell</span>
-                <h2>Fix PowerShell Script Execution Errors</h2>
-                <p>Use this PowerShell command when getting an SSL error while running the Activate command..</p>
-                <details>
-                    <summary>View steps</summary>
-                    <ol>
-                        <li>Open gpedit.msc</li>
-                         <li>Computer Configuration > Administrative Templates > Windows Components > Windows PowerShell </li>
-                         <li> Turn on Script Execution > Enable > Allow all scripts.</li>
-                    </ol>
-                </details>
-            </article>
-              <article class="tip-card" data-category="repair">
-                <span class="tip-category">MSSQL</span>
-                <h2>Fix MSSQL PowerShell error</h2>
-                <p>Use this microsoft official method to bypass powershel 2.0 error while installing old sql Version. </p>
-                <details>
-                    <summary>View steps</summary>
-                    <ol>
-                        <li>Open gpedit.msc</li>
-                         <li>Computer Configuration > Administrative Templates > Windows Components > Windows PowerShell </li>
-                         <li> Turn on Script Execution > Enable > Allow all scripts.</li>
-                         <li>Download this file and check the read me- <a href="https://drive.google.com/file/d/1fxi6iVzoTZMmYhFuO1kk7aBwX9FqQZ9e/view?usp=drive_link" target="_blank">ps2DLC</a></li>
-                    </ol>
-                </details>
-            </article>
-                </article>
-              <article class="tip-card" data-category="repair">
-                <span class="tip-category">MS Excel</span>
-                <h2>Microsoft Excel Copy-Paste Issues</h2>
-                <p>Temporary recovery helper for the September 2026 Excel copy/paste regression. </p>
-                <details>
-                    <summary>View steps</summary>
-                    <ol>
-                        <li>Close all Office applications.</li>
-                         <li>Open PowerShell as Administrator.</li>
-                         <li>Run: <code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\Excel-CopyPaste-Issue-Fixer.ps1'</code></li>
-                         <li>Download this Ps1 Script <a href="https://drive.google.com/file/d/13Ig5ca1YgfIj6Wzd-uPbs1fvefW0irfX/view?usp=drive_link" target="_blank"> Download</a></li>
-                    </ol>
-                </details>
-            </article>
-        </div>
+        <div class="tips-grid" id="tips-grid"></div>
 
         <p class="tips-empty" id="tips-empty" hidden>No tips match your search.</p>
     </section>
 </main>
 
 <script>
+    const API_URL = "/api/tips";
+
+    const tipsGrid = document.querySelector("#tips-grid");
     const tipsSearch = document.querySelector("#tips-search");
-    const tipCards = [...document.querySelectorAll(".tip-card")];
     const tipsResultCount = document.querySelector("#tips-result-count");
     const tipsEmpty = document.querySelector("#tips-empty");
+
+    let tipCards = [];
+
+    function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function renderTips(tips) {
+        tipsGrid.innerHTML = tips.map((tip) => {
+            const steps = JSON.parse(tip.steps_html || "[]");
+            const stepsMarkup = steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("");
+
+            return `
+                <article class="tip-card" data-category="${escapeHtml(tip.category_slug)}">
+                    <span class="tip-category">${escapeHtml(tip.badge)}</span>
+                    <h2>${escapeHtml(tip.title)}</h2>
+                    <p>${escapeHtml(tip.description)}</p>
+                    <details>
+                        <summary>View steps</summary>
+                        <ol>${stepsMarkup}</ol>
+                    </details>
+                </article>
+            `;
+        }).join("");
+
+        tipCards = [...tipsGrid.querySelectorAll(".tip-card")];
+        filterTips();
+    }
 
     function filterTips() {
         const query = tipsSearch.value.trim().toLowerCase();
@@ -148,8 +98,22 @@
         tipsEmpty.hidden = visibleCount !== 0;
     }
 
+    async function loadTips() {
+        tipsResultCount.textContent = "Loading tips...";
+        try {
+            const res = await fetch(API_URL);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const tips = await res.json();
+            renderTips(tips);
+        } catch (err) {
+            tipsResultCount.textContent = "";
+            tipsGrid.innerHTML = "<p>Could not load tips right now. Please try again later.</p>";
+            console.error(err);
+        }
+    }
+
     tipsSearch.addEventListener("input", filterTips);
-    filterTips();
+    loadTips();
 </script>
     <!-- footer -->
     <div id="footer-container"></div>

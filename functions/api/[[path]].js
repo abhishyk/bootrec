@@ -147,6 +147,20 @@ const worker = {
         return new Response(readable, { headers });
       }
 
+      /* 6) tips list (D1 se) */
+      if (p === '/api/tips' && req.method === 'GET') {
+        const { results } = await env.DB
+          .prepare('SELECT id, category_slug, badge, title, description, steps_html FROM tips ORDER BY id ASC')
+          .all();
+        return new Response(JSON.stringify(results), {
+          status: 200,
+          headers: {
+            'content-type': 'application/json',
+            'cache-control': 'public, max-age=60',
+          },
+        });
+      }
+
       return json({ success: false, error: 'Not found' }, 404);
     } catch (e) {
       console.error(e);
