@@ -445,11 +445,8 @@ body {
 
 .tips-grid {
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(280px, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
-    overflow-x: auto;
-    padding-bottom: 8px;
 }
 
 .tip-card {
@@ -533,13 +530,8 @@ body {
     text-align: center;
 }
 
-@media (max-width: 800px) {
-    .tips-grid { grid-auto-columns: minmax(280px, 80vw); }
-}
-
 @media (max-width: 540px) {
     .tips-page { padding: 32px 16px; }
-    .tips-grid { grid-auto-columns: minmax(260px, 85vw); }
 }
 
 @media (prefers-reduced-motion: reduce) {
