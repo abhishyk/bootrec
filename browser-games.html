@@ -23,35 +23,87 @@
                 <p>Play interactive experiences right here.</p>
             </header>
 
-            <section class="browser-game" aria-labelledby="passo-title">
-                <h2 id="passo-title">Passo Sera</h2>
+            <section class="browser-game" aria-labelledby="long-drive-title">
+                <h2 id="long-drive-title">Long Drive Pe Chal</h2>
                 <div class="browser-game-frame">
-                    <iframe
-                        src="https://strada-passo-sera.lexn8.chatgpt.site"
-                        title="Passo Sera interactive experience"
-                        loading="lazy"
-                        allow="autoplay; fullscreen; gamepad"
-                        referrerpolicy="strict-origin-when-cross-origin">
-                    </iframe>
+                    <button class="browser-game-fullscreen" type="button" hidden>Fullscreen</button>
+                    <button
+                        class="browser-game-play browser-game-play--cover"
+                        type="button"
+                        data-game-src="https://strada-passo-sera.lexn8.chatgpt.site"
+                        data-game-title="Long Drive Pe Chal game">
+                        <img
+                            class="browser-game-cover"
+                            src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhJAcJyL_XSVZmxGOLd-bvbnlLCShvZE1PwgCrnKwqan-v22fQ47TgrEYUkgClR7ZumJfAnH2iIO2JEyBuCh70kQH0YgVq6X7Nme0POW4-uH8CIASAxsQcfhZiFs4HVDcFa9V3KqLEMwHVBTXRbQIBxDTKKI6XiqqUvqPtsiK20nvEVuTgbRevQNgbD/s1600/long%20drive%20pe%20chal.png"
+                            alt=""
+                            loading="lazy">
+                        <span class="browser-game-play-content">
+                            <span class="browser-game-play-icon" aria-hidden="true">▶</span>
+                            <span>Play Long Drive Pe Chal</span>
+                        </span>
+                    </button>
                 </div>
             </section>
 
             <section class="browser-game" aria-labelledby="sunwind-title">
                 <h2 id="sunwind-title">Sunwind Cycling</h2>
                 <div class="browser-game-frame">
-                    <iframe
-                        src="https://sunwind-cycling-h7k9.tokengremlin.chatgpt.site/"
-                        title="Sunwind Cycling browser game"
-                        loading="lazy"
-                        allow="autoplay; fullscreen; gamepad"
-                        referrerpolicy="strict-origin-when-cross-origin">
-                    </iframe>
+                    <button class="browser-game-fullscreen" type="button" hidden>Fullscreen</button>
+                    <button
+                        class="browser-game-play browser-game-play--cover"
+                        type="button"
+                        data-game-src="https://sunwind-cycling-h7k9.tokengremlin.chatgpt.site/"
+                        data-game-title="Sunwind Cycling browser game">
+                        <img
+                            class="browser-game-cover"
+                            src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiwgzaIgM9V_4gVhuubrQMGwkh_7uJWUljFtLJI_aFaqa1SvD4c2BfrGH1bEFMOZlJ-HHb_KfITe8eh-gBrB3ftzw0Qp2GWUeXNyeixkm56943nkfZBuZGnVaxT-XqufGdREr82fbZaQXTfYc3d0fjX2O0Fhnw_LGlCuU16olCFPDBMp4EHrU5x-rk-/s1600/sunwind%20.png"
+                            alt=""
+                            loading="lazy">
+                        <span class="browser-game-play-content">
+                            <span class="browser-game-play-icon" aria-hidden="true">▶</span>
+                            <span>Play Sunwind Cycling</span>
+                        </span>
+                    </button>
                 </div>
             </section>
         </section>
     </main>
 
     <div id="footer-container"></div>
+    <script>
+        document.querySelectorAll(".browser-game-play").forEach((button) => {
+            button.addEventListener("click", () => {
+                const gameFrame = button.closest(".browser-game-frame");
+                const iframe = document.createElement("iframe");
+                iframe.src = button.dataset.gameSrc;
+                iframe.title = button.dataset.gameTitle;
+                iframe.allow = "autoplay; fullscreen; gamepad";
+                iframe.referrerPolicy = "strict-origin-when-cross-origin";
+                button.replaceWith(iframe);
+                gameFrame.querySelector(".browser-game-fullscreen").hidden = false;
+            });
+        });
+
+        document.querySelectorAll(".browser-game-fullscreen").forEach((button) => {
+            button.addEventListener("click", async () => {
+                const gameFrame = button.closest(".browser-game-frame");
+                try {
+                    await gameFrame.requestFullscreen();
+                } catch (error) {
+                    console.error("Could not enter fullscreen mode", error);
+                    button.textContent = "Fullscreen unavailable";
+                    button.disabled = true;
+                }
+            });
+        });
+
+        document.addEventListener("fullscreenchange", () => {
+            document.querySelectorAll(".browser-game-fullscreen").forEach((button) => {
+                const gameFrame = button.closest(".browser-game-frame");
+                button.hidden = !gameFrame.querySelector("iframe") || document.fullscreenElement === gameFrame;
+            });
+        });
+    </script>
     <script src="script.js"></script>
 </body>
 </html>
