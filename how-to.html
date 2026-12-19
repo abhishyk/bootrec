@@ -62,10 +62,49 @@
         return div.innerHTML;
     }
 
+    function sanitizeStepHtml(html) {
+        const parsed = new DOMParser().parseFromString(String(html), "text/html");
+        const allowedTags = new Set(["A", "B", "BR", "CODE", "EM", "I", "STRONG"]);
+
+        function sanitizeNode(node) {
+            if (node.nodeType === Node.TEXT_NODE) {
+                return document.createTextNode(node.textContent || "");
+            }
+
+            const fragment = document.createDocumentFragment();
+            if (!(node instanceof Element)) return fragment;
+
+            if (!allowedTags.has(node.tagName)) {
+                node.childNodes.forEach((child) => fragment.append(sanitizeNode(child)));
+                return fragment;
+            }
+
+            const cleanElement = document.createElement(node.tagName.toLowerCase());
+            if (node.tagName === "A") {
+                const href = node.getAttribute("href")?.trim() || "";
+                if (/^(https?:\/\/|mailto:|\/(?!\/)|\.{1,2}\/|#)/i.test(href)) {
+                    cleanElement.setAttribute("href", href);
+                }
+            }
+            node.childNodes.forEach((child) => cleanElement.append(sanitizeNode(child)));
+            return cleanElement;
+        }
+
+        const container = document.createElement("div");
+        parsed.body.childNodes.forEach((node) => container.append(sanitizeNode(node)));
+        return container.innerHTML;
+    }
+
     function renderTips(tips) {
         tipsGrid.innerHTML = tips.map((tip) => {
-            const steps = JSON.parse(tip.steps_html || "[]");
-            const stepsMarkup = steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("");
+            let steps = [];
+            try {
+                const parsedSteps = JSON.parse(tip.steps_html || "[]");
+                if (Array.isArray(parsedSteps)) steps = parsedSteps;
+            } catch (error) {
+                console.error(`Invalid steps for tip ${tip.id}`, error);
+            }
+            const stepsMarkup = steps.map((step) => `<li>${sanitizeStepHtml(step)}</li>`).join("");
 
             return `
                 <article class="tip-card" data-category="${escapeHtml(tip.category_slug)}">
