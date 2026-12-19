@@ -24,6 +24,7 @@ document.getElementById('footer-container').innerHTML = `
                 <li><a href="/about.html">About us</a></li>
                 <li><a href="/blog.html">Blog</a></li>
                 <li><a href="/contact.html">Contact Us</a></li>
+                <li><a href="/browser-games.html">Browser Games</a></li>
                 <li><a href="#">Privacy Policy</a></li>
             </ul>
         </div>
