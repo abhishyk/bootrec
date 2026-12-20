@@ -4,10 +4,12 @@
 <meta name="google-site-verification" content="ymTWoITooam8n15a3gISHZlrREXLy-qRjrsgpFX3bSM">
 <title>One-Time File Sharing – Free & Secure | DropOnce</title>
 <meta name="description" content="Upload and share files with free one-time download links. No signup. Optional password.">
+<link rel="stylesheet" href="../style.css">
 <style>
     :root{--ink:#0f172a;--muted:#5f6f86;--line:#e3e9f4;--brand:#2563eb;--soft:#f6f9ff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:#f3f6fb;color:var(--ink);font:16px/1.55 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-.card{width:100%;max-width:600px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 50px rgba(15,23,42,.08);padding:28px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;background:#f3f6fb;color:var(--ink);font:16px/1.55 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.card{width:100%;max-width:600px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 50px rgba(15,23,42,.08);padding:28px}
+#footer-container{margin-top:auto}
 h1{margin:0 0 6px;font-size:28px;letter-spacing:-.6px}.lead,.muted{color:var(--muted)}.lead{margin:0 0 20px;font-size:15px}
 .drop{padding:28px 16px;text-align:center;background:var(--soft);border:2px dashed #c3d3ee;border-radius:14px;cursor:pointer}
 .drop.over{border-color:var(--brand);background:#eef4ff}.drop.off{opacity:.55;pointer-events:none}
@@ -29,11 +31,29 @@ input[type=password],input[type=text]{width:100%;padding:10px 12px;border:1px so
 .center{text-align:center}.status{display:none;margin-top:14px;padding:11px 13px;border-radius:10px;font-size:14px;text-align:left}
 .status.busy{background:#fff8e6;color:#7a5200}.status.ok{background:#effaf3;color:#14663a}.status.err{background:#fff2f2;color:#a61b1b}
 .fbox{display:flex;gap:12px;align-items:center;margin:16px 0;padding:14px;text-align:left;background:#f7f9fd;border:1px solid var(--line);border-radius:12px}
+#publicTab{position:fixed;top:45%;right:0;z-index:999;width:44px;height:58px;display:grid;place-items:center;padding:0;border:0;border-radius:12px 0 0 12px;background:var(--brand);color:#fff;font-size:30px;line-height:1;box-shadow:0 4px 16px rgba(15,23,42,.2)}
+#publicTab:hover{background:#1e40af}
+#publicPanel{display:none;position:fixed;inset:0 0 0 auto;z-index:1000;width:min(380px,90vw);height:100vh;overflow-y:auto;padding:22px;background:#fff;box-shadow:-8px 0 30px rgba(15,23,42,.18)}
+#publicPanel.open{display:block}
+.public-panel-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.public-panel-header h2{margin:0;color:var(--ink);font-size:22px}
+#closePublic{flex:0 0 auto}
+.public-description{margin:10px 0 14px;color:var(--muted);font-size:13px}
+#publicSearch{width:100%;margin:0 0 14px;padding:11px 12px;border:1px solid #cbd5e1;border-radius:9px;color:var(--ink);font:inherit}
+#publicSearch:focus{outline:3px solid rgba(37,99,235,.16);border-color:var(--brand)}
+#publicFiles{color:var(--muted);font-size:14px}
+.public-file{margin-bottom:10px;padding:13px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+.public-file strong{color:var(--ink)}
+.public-file p{margin:5px 0 8px;font-size:13px}
+.public-file a{color:var(--brand);font-weight:650}
 </style>
 </head><body>
+<div class="header-wrapper">
+  <div id="navbar-container"></div>
+</div>
 <main class="card">
   <h1>DropOnce</h1>
-  <p class="lead">Upload a file, share a private one-time link. It expires after one successful download.</p>
+  <p class="lead">Upload and share files with a link. Choose one-time expiry, add a password, or list a file publicly.</p>
 
   <div class="drop" id="drop">
     <strong>Drop your file here</strong><br><small class="muted">No account · One-time link · Up to 100 MB</small><br><br>
@@ -51,6 +71,7 @@ input[type=password],input[type=text]{width:100%;padding:10px 12px;border:1px so
       <div class="warn" id="wExp">Off hone par link baar-baar chalega aur file ~24 ghante tak rahegi.</div>
       <label class="row"><input type="checkbox" id="show" checked><span><b>Show download page</b><small>Off karne par link kholte hi download shuru ho jaata hai.</small></span></label>
       <div class="warn" id="wShow">Off hone par link kholte hi download shuru hoga — expire ON ho to khud link na kholein.</div>
+      <label class="row"><input type="checkbox" id="public"><span><b>Share publicly</b><small>This file will appear in the public files panel.</small></span></label>
     </fieldset>
   </details>
 
@@ -58,6 +79,21 @@ input[type=password],input[type=text]{width:100%;padding:10px 12px;border:1px so
   <div class="box" id="res" role="status"></div>
 </main>
 
+<button id="publicTab" type="button" aria-label="Open public files" aria-controls="publicPanel" aria-expanded="false" title="Open public files">
+  <span aria-hidden="true">‹</span>
+</button>
+<aside id="publicPanel" role="dialog" aria-modal="true" aria-labelledby="publicHeading" aria-hidden="true">
+  <div class="public-panel-header">
+    <h2 id="publicHeading">Public files</h2>
+    <button class="sm" id="closePublic" type="button" aria-label="Close public files">✕</button>
+  </div>
+  <p class="public-description">Browse files that their owners chose to share publicly.</p>
+  <input id="publicSearch" type="search" placeholder="Search public files..." aria-label="Search public files">
+  <div id="publicFiles" aria-live="polite">Open the panel to load public files.</div>
+</aside>
+
+<div id="footer-container"></div>
+<script src="../script.js"></script>
 <script>
 const $=id=>document.getElementById(id), MAX=100*1024*1024;
 let file=null, busy=false, done=false;
@@ -76,9 +112,10 @@ $('fileInput').onchange=e=>pick(e.target.files[0]);
 ['dragover','dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.toggle('over',ev==='dragover');if(ev==='drop')pick(e.dataTransfer.files[0])}));
 $('remove').onclick=()=>{if(busy||done)return;file=null;$('fileInput').value='';$('fileInfo').style.display='none';$('up').disabled=true};
 
-function sync(){const h=$('pw').value.length>0; if(h)$('show').checked=true; $('show').disabled=h;
+function sync(){const h=$('pw').value.length>0; if(h){$('show').checked=true;$('public').checked=false} $('show').disabled=h;$('public').disabled=h;
   $('wExp').style.display=$('expire').checked?'none':'block'; $('wShow').style.display=$('show').checked?'none':'block'}
-['pw','expire','show'].forEach(i=>$(i).addEventListener('input',sync)); sync();
+$('pw').addEventListener('input',sync);
+['expire','show','public'].forEach(i=>$(i).addEventListener('change',sync)); sync();
 $('pwT').onclick=function(){const s=$('pw').type==='password';$('pw').type=s?'text':'password';this.textContent=s?'Hide':'Show'};
 
 $('up').onclick=async()=>{
@@ -87,7 +124,7 @@ $('up').onclick=async()=>{
   try{
     if(hadPw&&($('pw').value.length<4))throw new Error('Password must be between 4 and 72 characters.');
     const r=await fetch('/api/upload/init',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
-      filename:file.name,filesize:file.size,password:$('pw').value,expire_after_download:$('expire').checked,show_page:$('show').checked})});
+      filename:file.name,filesize:file.size,password:$('pw').value,expire_after_download:$('expire').checked,show_page:$('show').checked,is_public:$('public').checked})});
     const d=await r.json(); if(!r.ok||!d.success)throw new Error(d.error||'Could not start upload.');
     await new Promise((ok,bad)=>{
       const x=new XMLHttpRequest(); x.open('PUT',d.uploadUrl);
@@ -122,6 +159,55 @@ function success(d,hadPw){
   };
   const more=document.createElement('button');more.className='sm';more.textContent='Upload another file';more.onclick=()=>location.reload();
   acts.append(cp,qb,more);r.append(t,a,n,acts,qr);r.style.display='block';
+}
+
+const publicTab=$('publicTab'), publicPanel=$('publicPanel'), publicFiles=$('publicFiles'), publicSearch=$('publicSearch');
+let publicSearchTimer=null;
+function closePublicPanel(){
+  publicPanel.classList.remove('open');
+  publicPanel.setAttribute('aria-hidden','true');
+  publicTab.setAttribute('aria-expanded','false');
+  publicTab.focus();
+}
+publicTab.onclick=()=>{
+  publicPanel.classList.add('open');
+  publicPanel.setAttribute('aria-hidden','false');
+  publicTab.setAttribute('aria-expanded','true');
+  $('closePublic').focus();
+  loadPublicFiles();
+};
+$('closePublic').onclick=closePublicPanel;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&publicPanel.classList.contains('open'))closePublicPanel()});
+publicSearch.addEventListener('input',()=>{
+  clearTimeout(publicSearchTimer);
+  publicSearchTimer=setTimeout(loadPublicFiles,300);
+});
+async function loadPublicFiles(){
+  publicFiles.textContent='Loading public files…';
+  try{
+    const r=await fetch('/api/public-files?q='+encodeURIComponent(publicSearch.value.trim()));
+    const data=await r.json();
+    if(!r.ok||!data.success)throw new Error(data.error||'Could not load public files.');
+    publicFiles.replaceChildren();
+    if(!data.files.length){publicFiles.textContent='No public files found.';return}
+    data.files.forEach(file=>{
+      const card=document.createElement('article');
+      card.className='public-file';
+      const name=document.createElement('strong');
+      name.textContent=file.name;
+      const size=document.createElement('p');
+      size.textContent=fmt(file.size);
+      const link=document.createElement('a');
+      link.href=file.downloadUrl;
+      link.textContent='View / Download';
+      link.target='_blank';
+      link.rel='noopener';
+      card.append(name,size,link);
+      publicFiles.appendChild(card);
+    });
+  }catch{
+    publicFiles.textContent='Could not load public files. Please try again.';
+  }
 }
 </script>
 </body></html>

@@ -1,29 +1,269 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="google-site-verification" content="ymTWoITooam8n15a3gISHZlrREXLy-qRjrsgpFX3bSM">
-<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<title>Download – DropOnce</title><link rel="stylesheet" href="/droponce/droponce.css">
-</head><body>
-<main class="card center">
-  <h1 id="h">Loading…</h1>
-  <p class="lead" id="msg"></p>
-  <div id="main" style="display:none">
-    <div class="fbox"><div style="flex:1;min-width:0"><b id="fn" style="overflow-wrap:anywhere"></b><div class="muted" id="fm" style="font-size:14px"></div></div></div>
-    <div id="pwWrap" style="display:none;text-align:left"><label for="pw"><b style="font-size:14px">This file is password protected</b></label>
-      <div class="pw"><input type="password" id="pw" maxlength="72" autocomplete="off" placeholder="Enter password"><button class="sm" id="pwT" type="button">Show</button></div><br></div>
-    <button class="btn" id="dl"><span id="dlT">Download File</span></button>
-    <p class="muted" id="note" style="font-size:14px"></p>
-  </div>
-  <div class="status" id="st" role="status"></div>
-  <a class="btn" id="home" href="/droponce/" style="display:none">Share a file</a>
-</main>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="google-site-verification" content="ymTWoITooam8n15a3gISHZlrREXLy-qRjrsgpFX3bSM">
+    <meta name="robots" content="noindex,nofollow,noarchive">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#f3f6fb">
+    <title>Download File - DropOnce</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #172033;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --brand: #2563eb;
+            --brand-dark: #1d4ed8;
+            --surface: #ffffff;
+            --soft: #f7f9fc;
+        }
+        * { box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 32px 16px;
+            display: grid;
+            place-items: center;
+            background: radial-gradient(ellipse at top, #eaf1ff 0, #f3f6fb 48%, #f8fafc 100%);
+            color: var(--ink);
+            font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+        .card {
+            width: min(100%, 500px);
+            padding: clamp(24px, 6vw, 40px);
+            border: 1px solid rgba(226, 232, 240, .9);
+            border-radius: 20px;
+            background: var(--surface);
+            box-shadow: 0 24px 70px rgba(30, 55, 100, .12);
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            color: var(--ink);
+            font-size: 19px;
+            font-weight: 750;
+            letter-spacing: -.4px;
+        }
+        .brand-icon {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border-radius: 11px;
+            background: #eaf1ff;
+            color: var(--brand);
+        }
+        .brand-icon svg { width: 21px; height: 21px; }
+        .center { text-align: center; }
+        h1 {
+            margin: 0 0 8px;
+            color: var(--ink);
+            font-size: clamp(25px, 6vw, 31px);
+            letter-spacing: -.8px;
+            line-height: 1.2;
+        }
+        .lead {
+            margin: 0 0 24px;
+            color: var(--muted);
+            font-size: 15px;
+        }
+        .file-box {
+            display: flex;
+            min-height: 76px;
+            align-items: center;
+            gap: 14px;
+            margin: 24px 0 18px;
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: var(--soft);
+            text-align: left;
+        }
+        .file-icon {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            place-items: center;
+            border-radius: 11px;
+            background: #eaf1ff;
+            color: var(--brand);
+        }
+        .file-icon svg { width: 22px; height: 22px; }
+        .file-details { min-width: 0; }
+        .file-name {
+            display: block;
+            overflow-wrap: anywhere;
+            color: var(--ink);
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .muted { color: var(--muted); }
+        .file-meta { margin-top: 3px; font-size: 13px; }
+        .password-wrap { margin: 22px 0 16px; text-align: left; }
+        .password-label {
+            display: block;
+            margin-bottom: 7px;
+            color: #334155;
+            font-size: 14px;
+            font-weight: 650;
+        }
+        .password-row { display: flex; gap: 8px; }
+        .password-input {
+            width: 100%;
+            min-width: 0;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            background: #fff;
+            color: var(--ink);
+            font: inherit;
+        }
+        .password-input:focus {
+            outline: 3px solid rgba(37, 99, 235, .16);
+            border-color: var(--brand);
+        }
+        button, .button-link { font: inherit; }
+        button { cursor: pointer; }
+        .show-button {
+            flex: 0 0 auto;
+            padding: 0 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            background: #fff;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 650;
+        }
+        .show-button:hover { background: #f8fafc; }
+        .download-button, .button-link {
+            display: inline-flex;
+            width: 100%;
+            min-height: 49px;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            margin-top: 4px;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--brand);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+            transition: background .15s ease, transform .15s ease;
+        }
+        .download-button:hover:not(:disabled), .button-link:hover {
+            transform: translateY(-1px);
+            background: var(--brand-dark);
+        }
+        .download-button:disabled { cursor: wait; opacity: .7; }
+        .download-button:focus-visible, .button-link:focus-visible, .show-button:focus-visible {
+            outline: 3px solid rgba(37, 99, 235, .28);
+            outline-offset: 2px;
+        }
+        .note {
+            margin: 14px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+        .status {
+            display: none;
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            text-align: left;
+        }
+        .status.busy { background: #fff8e6; color: #805500; }
+        .status.ok { background: #effaf3; color: #14663a; }
+        .status.err { background: #fff2f2; color: #a61b1b; }
+        .home-link {
+            display: none;
+            margin-top: 18px;
+            background: #eef4ff;
+            color: #1d4ed8;
+        }
+        .home-link:hover { background: #dce8ff; }
+        .footer-note {
+            margin: 24px 0 0;
+            color: #94a3b8;
+            font-size: 12px;
+            text-align: center;
+        }
+        @media (max-width: 420px) {
+            body { padding: 18px 12px; }
+            .card { border-radius: 16px; }
+            .brand { margin-bottom: 25px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <main class="card center">
+        <div class="brand" aria-label="DropOnce file sharing">
+            <span class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M7 3.75h7l4.25 4.3v11.2A1.75 1.75 0 0 1 16.5 21h-9A1.75 1.75 0 0 1 5.75 19.25v-13.75A1.75 1.75 0 0 1 7.5 3.75Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                    <path d="M14 4v4.5h4.25M12 11v6m-2.5-2.5L12 17l2.5-2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </span>
+            <span>DropOnce</span>
+        </div>
+
+        <h1 id="h">Loading your file…</h1>
+        <p class="lead" id="msg" aria-live="polite">Please wait while we check the download link.</p>
+
+        <div id="main" style="display:none">
+            <div class="file-box">
+                <span class="file-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M7 3.75h7l4.25 4.3v11.2A1.75 1.75 0 0 1 16.5 21h-9A1.75 1.75 0 0 1 5.75 19.25v-13.75A1.75 1.75 0 0 1 7.5 3.75Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                        <path d="M14 4v4.5h4.25" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <span class="file-details">
+                    <b class="file-name" id="fn"></b>
+                    <span class="muted file-meta" id="fm"></span>
+                </span>
+            </div>
+
+            <div class="password-wrap" id="pwWrap" style="display:none">
+                <label class="password-label" for="pw">This file is password protected</label>
+                <div class="password-row">
+                    <input class="password-input" type="password" id="pw" maxlength="72" autocomplete="off" placeholder="Enter password">
+                    <button class="show-button" id="pwT" type="button">Show</button>
+                </div>
+            </div>
+
+            <button class="download-button" id="dl" type="button">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none">
+                    <path d="M12 3.75v11.5m0 0 4.25-4.25M12 15.25l-4.25-4.25M4.75 16.5v2A1.75 1.75 0 0 0 6.5 20.25h11A1.75 1.75 0 0 0 19.25 18.5v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span id="dlT">Download File</span>
+            </button>
+            <p class="note" id="note"></p>
+        </div>
+
+        <div class="status" id="st" role="status" aria-live="polite"></div>
+        <a class="button-link home-link" id="home" href="/droponce/">Share a file</a>
+        <p class="footer-note">Breathe in bandwidth, breathe out buffering — click, and let the download set you free.</p>
+    </main>
 <script>
 const $=id=>document.getElementById(id), KEY=new URLSearchParams(location.search).get('key')||'';
 let info=null, timer=null, polls=0;
 const fmt=b=>b>=1073741824?(b/1073741824).toFixed(1)+' GB':b>=1048576?(b/1048576).toFixed(1)+' MB':(b/1024).toFixed(1)+' KB';
 function st(k,m){const s=$('st');s.className='status '+k;s.textContent=m;s.style.display='block'}
-function gone(t,m){$('h').textContent=t;$('msg').textContent=m;$('main').style.display='none';$('home').style.display='inline-block'}
+function gone(t,m){$('h').textContent=t;$('msg').textContent=m;$('main').style.display='none';$('home').style.display='inline-flex'}
 
 async function load(){
   try{
@@ -31,14 +271,14 @@ async function load(){
     if(!d.success) return gone('Temporarily Unavailable','Please refresh in a moment.');
     if(!d.exists) return gone('File Not Available','This file has already been downloaded or is no longer available.');
     info=d; render();
-    if(!d.show_page && !d.protected) start();      // page off: seedha download
+    if(!d.show_page && !d.protected) start();
   }catch{gone('Temporarily Unavailable','Please refresh in a moment.')}
 }
 function render(){
-  $('h').textContent=(info.show_page||info.protected)?'Your File Is Ready!':'Starting your download…';
-  $('msg').textContent=(info.show_page||info.protected)?'Click the button below to start.':'';
+  $('h').textContent=(info.show_page||info.protected)?'Your file is ready':'Starting your download…';
+  $('msg').textContent=(info.show_page||info.protected)?'Your file is ready to download.':'';
   $('main').style.display=(info.show_page||info.protected)?'block':'none';
-  if(info.protected){$('pwWrap').style.display='block';$('fn').textContent='Password-protected file';$('fm').textContent='Enter the password to download'}
+  if(info.protected){$('pwWrap').style.display='block';$('fn').textContent='Password-protected file';$('fm').textContent='Enter the password to continue'}
   else{$('fn').textContent=info.name;$('fm').textContent=fmt(info.size)}
   $('note').textContent=info.expire?'One-time download · Link expires after use':'This link stays active · You can download again';
 }
@@ -53,7 +293,7 @@ async function start(){
     const r=await fetch('/api/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:KEY,password:$('pw').value})});
     const d=await r.json(); if(!d.success)throw Object.assign(new Error(d.error||'Could not start the download.'),{code:d.code});
     if(info.expire){$('dlT').textContent='Downloading…';st('busy','Downloading… please keep this page open.');poll()}
-    else{$('dlT').textContent='Download started';st('ok','✓ Download started. Link active hai, dobara download kar sakte hain.');
+    else{$('dlT').textContent='Download started';st('ok','Download started. You can use this link again.');
       setTimeout(()=>{$('dl').disabled=false;$('dlT').textContent='Download File'},4000)}
     location.href=d.url;
   }catch(e){$('dl').disabled=false;$('dlT').textContent='Download File';st('err',e.message);if(e.code==='bad_password')$('pw').select()}
@@ -63,10 +303,11 @@ function poll(){
   timer=setInterval(async()=>{
     polls++;
     try{const d=await (await fetch('/api/info?key='+encodeURIComponent(KEY),{cache:'no-store'})).json();
-      if(d.success&&!d.exists){clearInterval(timer);$('dl').classList.add('done');$('dlT').textContent='Download Complete';st('ok','✓ Download complete. File server se delete ho gayi.')}}catch{}
+      if(d.success&&!d.exists){clearInterval(timer);$('dl').classList.add('done');$('dlT').textContent='Download Complete';st('ok','Download complete. The file has been removed from the server.')}}catch{}
     if(polls>400)clearInterval(timer);
   },3000);
 }
-if(!/^secure_[0-9a-f-]{36}_[A-Za-z0-9._-]{1,150}$/.test(KEY))gone('Invalid link','This link is not valid.');else load();
+if(!/^secure_[0-9a-f-]{36}_[A-Za-z0-9._-]{1,150}$/.test(KEY))gone('Invalid link','This download link is not valid.');else load();
 </script>
-</body></html>
+</body>
+</html>

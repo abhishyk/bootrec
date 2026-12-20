@@ -22,7 +22,7 @@ async function hashPw(pw) {
 async function checkPw(pw, stored) {
   const [s, h] = stored.split(':');
   const a = await derive(pw, unb64(s)), b = unb64(h);
-  let diff = a.length ^ b.length;
+  let diff = a.length ^ b.length
   for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
   return diff === 0;
 }
@@ -63,15 +63,16 @@ const worker = {
         if (pw && (pw.length < 4 || pw.length > 72)) return json({ success: false, error: 'Password must be between 4 and 72 characters.' }, 400);
         const expire = b.expire_after_download !== false;
         const show   = pw ? true : b.show_page !== false;
+        const isPublic = !pw && b.is_public === true;
         const key = 'secure_' + crypto.randomUUID() + '_' + name;
         const tok = rand(32);
-        await env.DB.prepare('INSERT INTO files(key,name,size,pw_hash,expire,show_page,upload_token,created_at) VALUES(?,?,?,?,?,?,?,?)')
-          .bind(key, name, size, pw ? await hashPw(pw) : null, expire ? 1 : 0, show ? 1 : 0, tok, now()).run();
+        await env.DB.prepare('INSERT INTO files(key,name,size,pw_hash,expire,show_page,upload_token,created_at,is_public) VALUES(?,?,?,?,?,?,?,?,?)')
+          .bind(key, name, size, pw ? await hashPw(pw) : null, expire ? 1 : 0, show ? 1 : 0, tok, now(), isPublic ? 1 : 0).run();
         return json({
           success: true,
           uploadUrl: `/api/upload/put?key=${encodeURIComponent(key)}&t=${tok}`,
           downloadUrl: `${url.origin}/droponce/d.html?key=${encodeURIComponent(key)}`,
-          expire_after_download: expire, show_page: show, protected: !!pw,
+          expire_after_download: expire, show_page: show, protected: !!pw, is_public: isPublic,
         });
       }
 
@@ -147,7 +148,37 @@ const worker = {
         return new Response(readable, { headers });
       }
 
-      /* 6) tips list (D1 se) */
+      /* Public file directory */
+      if (p === '/api/public-files' && req.method === 'GET') {
+        if (await blocked(env, 'public:' + ip, 120, 3600)) {
+          return json({ success: false, error: 'Too many requests. Try again later.' }, 429);
+        }
+        await record(env, 'public:' + ip);
+        const q = (url.searchParams.get('q') || '').trim().slice(0, 80);
+        const { results } = await env.DB.prepare(`
+          SELECT key, name, size, created_at
+          FROM files
+          WHERE is_public = 1
+            AND pw_hash IS NULL
+            AND upload_token = ''
+            AND name LIKE ?
+          ORDER BY created_at DESC
+          LIMIT 100
+        `).bind('%' + q + '%').all();
+        const files = await Promise.all(results.map(async (file) => {
+          const object = await env.BUCKET.head(file.key);
+          if (!object) return null;
+          return {
+            name: file.name,
+            size: object.size,
+            uploaded: file.created_at,
+            downloadUrl: '/droponce/d.html?key=' + encodeURIComponent(file.key),
+          };
+        }));
+        return json({ success: true, files: files.filter(Boolean) });
+      }
+
+      /* tips list (D1 se) */
       if (p === '/api/tips' && req.method === 'GET') {
         const { results } = await env.DB
           .prepare('SELECT id, category_slug, badge, title, description, steps_html FROM tips ORDER BY id ASC')
