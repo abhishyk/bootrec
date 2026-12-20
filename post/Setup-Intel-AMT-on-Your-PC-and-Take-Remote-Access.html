@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Bootrec blog post">
+    <meta name="author" content="Bootrec">
+    <title>Setup Intel AMT on Your PC and Take Remote Access- Bootrec</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="header-wrapper">
+        <div id="navbar-container"></div>
+    </div>
+
+    <div class="black-section">
+        <article style="width:95%; margin:0 auto; padding:40px 20px; padding-left:70px; box-sizing:border-box; color:#334155; background:#ffffff; border-radius:12px; box-shadow:0 8px 24px rgba(15,23,42,.08); font-family:Arial, Helvetica, sans-serif; font-size:17px; line-height:1.75;">
+    <h1 style="font-size:clamp(1.7rem, 5vw, 2.2rem); line-height:1.25; margin:0 0 6px; color:#0f172a;">Setup Intel AMT on Your PC and Take Remote Access</h1>
+    <p style="margin:0 0 28px;"><small style="color:#64748b;">12 JUN 2024| Bootrec</small></p>
+
+    <p style="margin:0 0 1em;">Intel AMT (Active Management Technology) is a built-in feature which comes in Intel vPro laptops and PCs. Using this, you can take remote access of any PC, without installing any software on that PC beforehand. It works at hardware level only, so even if the PC is switched off or OS has crashed, you can still connect to it through AMT, as long as the motherboard is getting power.</p>
+
+    <div style="background:#fef3c7; border-left:4px solid #d97706; border-radius:0 8px 8px 0; padding:14px 18px; margin:0 0 1.5em;">
+        <strong style="color:#0f172a;">Important:</strong> AMT will work only on those PCs which have Intel vPro chipset (mostly business or enterprise laptops like ThinkPad, Latitude, EliteBook). It is not there in normal consumer laptops. Also keep in mind, if your AMT credentials get known to someone else, they can also take remote access of your PC, so keep the password strong only.</div>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">What's There in This Post</h2>
+    <ul style="padding-left:24px; margin:0 0 1em;">
+        <li>Enabling AMT (MEBx) on the target PC</li>
+        <li>Setting up network and password</li>
+        <li>Connecting from the remote laptop using MeshCommander</li>
+        <li>Common checks for troubleshooting</li>
+    </ul>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Step 1: Open MEBx on Target PC</h2>
+    <p style="margin:0 0 1em;">The PC which you want to access remotely, first you have to enable AMT on that one only. This has to be done at the time of booting, before Windows loads.</p>
+    <ol style="padding-left:24px; margin:0 0 1em;">
+        <li>Restart the PC.</li>
+        <li>While it is booting, press <strong>Ctrl + P</strong> (on some models, press <strong>Enter</strong> or <strong>F12</strong> and you will get an "Intel ME Setup" option).</li>
+        <li>This will open the Intel Management Engine BIOS Extension (MEBx) screen.</li>
+    </ol>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Step 2: Login and Change the Password</h2>
+    <ol style="padding-left:24px; margin:0 0 1em;">
+        <li>Login using the default password, which is <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">admin</code>.</li>
+        <li>For first time login, it will ask you to set a new password compulsorily.</li>
+        <li>Keep the new password at least 8 characters, and it should have one uppercase letter, one lowercase letter, one number and one special character. Something like: <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">Admin@123</code></li>
+    </ol>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Step 3: Configure AMT</h2>
+    <ol style="padding-left:24px; margin:0 0 1em;">
+        <li>Go into <strong>Intel(R) AMT Configuration</strong> menu.</li>
+        <li>Set <strong>Manageability Feature Selection</strong> to <strong>Enabled</strong>.</li>
+        <li>Go to <strong>SOL/Storage Redirection/KVM</strong> and set <strong>KVM Feature Selection</strong> to <strong>Enabled</strong> also. This will show the screen remotely, like a remote desktop.</li>
+        <li>You will find a <strong>User Consent</strong> option:
+            <ul style="padding-left:24px; margin:6px 0 0;">
+                <li>If you want that the person sitting at the laptop should give a code before you connect (more secure way), then keep this on <strong>KVM</strong> only.</li>
+                <li>If you want "unattended" access, meaning no one's permission needed (like for your own second PC), then set it to <strong>None</strong>.</li>
+            </ul>
+        </li>
+    </ol>
+
+    <div style="background:#f0fdfa; border-left:4px solid #0f766e; border-radius:0 8px 8px 0; padding:14px 18px; margin:0 0 1.5em;">
+        <strong style="color:#0f172a;">Security tip:</strong> Use <code style="font-family:Consolas, monospace; background:#ffffff; padding:2px 6px; border-radius:4px;">None</code> option only on your own PC, which only you are using. On someone else's PC, or on a shared/office PC, always keep it on <strong>KVM</strong>, so that nobody can see your screen without your permission.</div>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Step 4: Network Setup</h2>
+    <ol style="padding-left:24px; margin:0 0 1em;">
+        <li>Go to <strong>Network Setup</strong> &gt; <strong>TCP/IP Settings</strong> &gt; <strong>Wired LAN IPV4 Configuration</strong>.</li>
+        <li>If you have a DHCP server at home or office (mostly your router itself works as DHCP server), then just leave <strong>DHCP Mode</strong> as <strong>Enabled</strong>, no need to change.</li>
+        <li>Note down the IP Address which is showing here. You will need this same IP for connecting later on.</li>
+    </ol>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Step 5: Activate Network Access</h2>
+    <p style="margin:0 0 1em;">In the MEBx menu, find the <strong>Activate Network Access</strong> option and select it. It will ask for confirmation, press <strong>Y</strong>. This makes your AMT live on the network.</p>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Step 6: Connect From Remote Laptop Using MeshCommander</h2>
+    <p style="margin:0 0 1em;">Now open MeshCommander on your other (remote) Windows laptop.</p>
+    <ol style="padding-left:24px; margin:0 0 1em;">
+        <li>Click on <strong>Add Computer</strong>.</li>
+        <li>In <strong>Hostname</strong>, put the IP address which you noted in Step 4.</li>
+        <li>In <strong>Username</strong>, type <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">admin</code>.</li>
+        <li>In <strong>Password</strong>, put the new password which you set in Step 2.</li>
+        <li>Select that computer and click <strong>Connect</strong>.</li>
+        <li>Once connected, go to the <strong>Remote Desktop</strong> tab on the left side and click <strong>Connect</strong>. Now you will be able to see the target PC's screen remotely.</li>
+    </ol>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Check the Ports</h2>
+    <p style="margin:0 0 1em;">AMT uses these ports:</p>
+    <ul style="padding-left:24px; margin:0 0 1em;">
+        <li><strong>16992</strong> &mdash; HTTP</li>
+        <li><strong>16993</strong> &mdash; HTTPS</li>
+    </ul>
+    <p style="margin:0 0 1em;">Just make sure your Windows Firewall or any antivirus/firewall is not blocking these ports.</p>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Quick Test</h2>
+    <p style="margin:0 0 1em;">On the remote laptop, open a browser and type this:</p>
+    <pre style="background:#0f172a; padding:16px; border-radius:8px; overflow-x:auto; line-height:1.5;"><code style="font-family:Consolas, monospace; color:#d7f5ee;">http://[pc-ki-IP-ADDRESS]:16992</code></pre>
+    <ul style="padding-left:24px; margin:0 0 1em;">
+        <li>If a login page opens up: your hardware is working fine. If it is still not connecting through MeshCommander, then the issue is only in username/password or MeshCommander settings.</li>
+        <li>If it says "Site cannot be reached": this means AMT is not active on the network. Go back and check Step 5 (Activate Network Access) once more.</li>
+    </ul>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Troubleshooting</h2>
+    <ul style="padding-left:24px; margin:0 0 1em;">
+        <li><strong>MEBx screen is not opening:</strong> the timing for pressing the key during boot is quite tight, just restart and try again. On some models, the key combination can be different also, so check your manufacturer's website once.</li>
+        <li><strong>IP address keeps changing:</strong> if you are using DHCP, the IP can change over time. Go into MEBx and note the IP again, or better, set a static/reserved IP for that PC in your router settings.</li>
+        <li><strong>Page is not loading but hardware is active:</strong> both PCs should be on the same network (LAN/Wi-Fi), otherwise if router has separate VLANs set up, the connection can fail.</li>
+        <li><strong>Forgot the password:</strong> you will have to factory reset the MEBx, and the process for this is different for every manufacturer.</li>
+    </ul>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Safety Tips</h2>
+    <ul style="padding-left:24px; margin:0 0 1em;">
+        <li>Never keep the AMT password as default, and don't share it with anyone.</li>
+        <li>If this is a company PC or shared PC, please take permission from your IT team first. Enabling AMT without permission can go against company policy.</li>
+        <li>Use the <strong>None</strong> (unattended access) option only on your own personal device.</li>
+        <li>When you don't need AMT anymore, you can set <strong>Manageability Feature Selection</strong> back to Disabled, so that there is no unused remote-access path left open.</li>
+    </ul>
+
+    <p style="margin:24px 0 0;">
+        <a href="https://bootrec.pages.dev/download" target="_blank" rel="noopener noreferrer" style="display:inline-block; padding:10px 16px; background:#0f766e; border-radius:7px; color:#fff; font-weight:700; text-decoration:none;">Download MeshCommander</a>
+    </p>
+</article>
+    </div>
+
+    <div id="footer-container"></div>
+    <script src="../script.js"></script>
+</body>
+</html>

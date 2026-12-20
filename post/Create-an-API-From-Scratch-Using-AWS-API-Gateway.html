@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Bootrec blog post">
+    <meta name="author" content="Bootrec">
+    <title>Create an API From Scratch Using AWS API Gateway - Bootrec</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="header-wrapper">
+        <div id="navbar-container"></div>
+    </div>
+
+    <div class="black-section">
+        <article style="width:95%; margin:0 auto; padding:40px 20px; padding-left:70px; box-sizing:border-box; color:#334155; background:#ffffff; border-radius:12px; box-shadow:0 8px 24px rgba(15,23,42,.08); font-family:Arial, Helvetica, sans-serif; font-size:17px; line-height:1.75;">
+    <h1 style="font-size:clamp(1.7rem, 5vw, 2.2rem); line-height:1.25; margin:0 0 6px; color:#0f172a;">Create an API From Scratch Using AWS API Gateway</h1>
+    <p style="margin:0 0 28px;"><small style="color:#64748b;">19 MAR 2026 | Bootrec</small></p>
+
+    <p style="margin:0 0 1em;">If you have already created a Lambda function and now you want to call it from a browser or from any app using a simple URL, then you need an API Gateway in front of it. In this post, we will create a HTTP API from scratch and connect it to your Lambda function, step by step.</p>
+
+    <div style="background:#fef3c7; border-left:4px solid #d97706; border-radius:0 8px 8px 0; padding:14px 18px; margin:0 0 1.5em;">
+        <strong style="color:#0f172a;">Before you start:</strong> you should already have your Lambda function ready in the AWS console. This post only covers connecting API Gateway to that function, not creating the Lambda itself.</div>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Step 1: Open API Gateway and Start Creating</h2>
+    <ol style="padding-left:24px; margin:0 0 1em;">
+        <li>Go to the <strong>API Gateway console</strong> in AWS.</li>
+        <li>Click on <strong>Create API</strong>.</li>
+        <li>You will see different types of APIs. Find <strong>HTTP API</strong> and click <strong>Build</strong> under it.</li>
+    </ol>
+    <p style="margin:0 0 1em;">HTTP API is the simpler and cheaper option compared to REST API, and for most normal use cases like this one, it works perfectly fine.</p>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Step 2: Add Integration</h2>
+    <ol style="padding-left:24px; margin:0 0 1em;">
+        <li>Here it will ask you to add an integration, meaning which service this API should talk to.</li>
+        <li>Choose <strong>Lambda</strong> as the integration type.</li>
+        <li>From the dropdown, select your Lambda function (the one you already created).</li>
+        <li>Click <strong>Next</strong>.</li>
+    </ol>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Step 3: Configure Routes</h2>
+    <p style="margin:0 0 1em;">A route basically tells API Gateway, "if someone calls this path with this method, send the request to this Lambda."</p>
+    <ol style="padding-left:24px; margin:0 0 1em;">
+        <li>Set <strong>Method</strong> to <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">GET</code>.</li>
+        <li>Set <strong>Resource path</strong> to <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">/verify</code>.</li>
+        <li>Make sure it is attached to your Lambda function.</li>
+        <li>Click <strong>Next</strong>.</li>
+    </ol>
+    <p style="margin:0 0 1em;">This means whenever someone hits <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">/verify</code> with a GET request, your Lambda function will run.</p>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Step 4: Configure Stages</h2>
+    <p style="margin:0 0 1em;">A stage is like a version of your API that is actually live, for example dev, test or production.</p>
+    <ol style="padding-left:24px; margin:0 0 1em;">
+        <li>Leave the stage name as <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">$default</code>, no need to change anything here.</li>
+        <li>Make sure <strong>Auto-deploy</strong> is toggled <strong>ON</strong>. This means any future change you make will go live automatically, without you manually deploying each time.</li>
+        <li>Click <strong>Next</strong>.</li>
+    </ol>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Step 5: Create the API</h2>
+    <p style="margin:0 0 1em;">Review everything once on the final screen, and click <strong>Create</strong>. Your API Gateway will be created in a few seconds.</p>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Step 6: Get Your Invoke URL</h2>
+    <ol style="padding-left:24px; margin:0 0 1em;">
+        <li>On the API's main page, you will see an <strong>Invoke URL</strong>.</li>
+        <li>Copy this URL. It will look something like this:</li>
+    </ol>
+    <pre style="background:#0f172a; padding:16px; border-radius:8px; overflow-x:auto; line-height:1.5;"><code style="font-family:Consolas, monospace; color:#d7f5ee;">https://abc123xyz.execute-api.ap-south-1.amazonaws.com</code></pre>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Step 7: Your Full Endpoint</h2>
+    <p style="margin:0 0 1em;">Your actual working endpoint is this Invoke URL plus the route path you set in Step 3:</p>
+    <pre style="background:#0f172a; padding:16px; border-radius:8px; overflow-x:auto; line-height:1.5;"><code style="font-family:Consolas, monospace; color:#d7f5ee;">https://abc123xyz.execute-api.ap-south-1.amazonaws.com/verify</code></pre>
+    <p style="margin:0 0 1em;">You can open this URL directly in your browser, or call it from your app, and it will trigger your Lambda function.</p>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Quick Test</h2>
+    <ul style="padding-left:24px; margin:0 0 1em;">
+        <li>Open the full endpoint URL in a browser.</li>
+        <li>If you get a proper response back (whatever your Lambda is supposed to return): everything is working fine.</li>
+        <li>If you get an error like "Internal Server Error" or similar: the issue is most likely inside your Lambda function code, not in API Gateway.</li>
+        <li>If the page itself does not open or shows "not found": recheck the route path and method you set in Step 3, make sure it matches exactly.</li>
+    </ul>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Troubleshooting</h2>
+    <ul style="padding-left:24px; margin:0 0 1em;">
+        <li><strong>403 Forbidden error:</strong> check if your Lambda function has the correct permissions, and that API Gateway has the resource-based policy to invoke it (normally AWS adds this automatically when you select Lambda in Step 2).</li>
+        <li><strong>404 Not Found:</strong> double check the resource path, it should be exactly <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">/verify</code>, and the method should be GET.</li>
+        <li><strong>Changes not reflecting:</strong> make sure Auto-deploy is still ON for the <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">$default</code> stage.</li>
+        <li><strong>CORS error (if calling from a website):</strong> you will need to enable CORS settings in the API Gateway console separately, this is a common step people miss.</li>
+    </ul>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Safety Tips</h2>
+    <ul style="padding-left:24px; margin:0 0 1em;">
+        <li>Do not leave your API completely open if it is doing something sensitive like verifying users. Add an API key or some authorization on it.</li>
+        <li>Keep an eye on your AWS billing, because HTTP API and Lambda both charge per request, so if the URL gets misused, your bill can go up.</li>
+        <li>Never hardcode secret keys inside your Lambda code directly, use environment variables instead.</li>
+    </ul>
+</article>
+    </div>
+
+    <div id="footer-container"></div>
+    <script src="../script.js"></script>
+</body>
+</html>

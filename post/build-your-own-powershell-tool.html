@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Bootrec blog post">
+    <meta name="author" content="Bootrec">
+    <title>Build Your Own PowerShell Tool - Bootrec</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="header-wrapper">
+        <div id="navbar-container"></div>
+    </div>
+
+    <div class="black-section">
+        <article style="width:95%; margin:0 auto; padding:40px 20px; padding-left:70px; box-sizing:border-box; color:#334155; background:#ffffff; border-radius:12px; box-shadow:0 8px 24px rgba(15,23,42,.08); font-family:Arial, Helvetica, sans-serif; font-size:17px; line-height:1.75;">
+    <h1 style="font-size:clamp(1.7rem, 5vw, 2.2rem); line-height:1.25; margin:0 0 6px; color:#0f172a;">Build Your Own PowerShell Tool</h1>
+    <p style="margin:0 0 28px;"><small style="color:#64748b;">03 Dec 2025 | Bootrec</small></p>
+
+    <p style="margin:0 0 1em;">In this tutorial, we will set up a small GitHub project. With one line in PowerShell, any Windows PC can download your CMD file and run it as Administrator. You can use this for setup tasks, repair tools, or any script you run again and again.</p>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">How It Works</h2>
+    <ol style="padding-left:24px; margin:0 0 1em;">
+        <li>You paste one short command into PowerShell.</li>
+        <li>That command downloads <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">bootstrap.ps1</code> from GitHub and runs it in memory.</li>
+        <li><code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">bootstrap.ps1</code> checks the PC, then downloads <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">runner.cmd</code> to a temp folder.</li>
+        <li>It runs <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">runner.cmd</code> as Administrator and deletes it when done.</li>
+    </ol>
+    <p style="margin:0 0 1em;">Because the first script runs in memory, you do not have to save it on the PC first. It also works even when the PowerShell execution policy is set to Restricted. The policy only blocks script files, not code sent straight to <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">iex</code>.</p>
+
+    <div style="background:#f0fdfa; border-left:4px solid #0f766e; border-radius:0 8px 8px 0; padding:14px 18px; margin:0 0 1.5em;">
+        <strong style="color:#0f172a;">Try it now:</strong> this repo is already live, so you can test the whole thing right away without creating your own copy first.
+        <pre style="background:#0f172a; padding:12px 16px; border-radius:8px; overflow-x:auto; line-height:1.5; margin:10px 0 0;"><code style="font-family:Consolas, monospace; color:#d7f5ee;">irm https://raw.githubusercontent.com/abhishyk/ps-bootstrap/refs/heads/main/bootstrap.ps1 | iex</code></pre>
+    </div>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Step 1: Create a GitHub Repository</h2>
+    <ol style="padding-left:24px; margin:0 0 1em;">
+        <li>Go to <a href="https://github.com" style="color:#0f766e;">https://github.com</a> and sign in.</li>
+        <li>Click <strong>New repository</strong>.</li>
+        <li>Set the repository name to <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">ps-bootstrap</code>.</li>
+        <li>Set visibility to <strong>Public</strong>. A public repo is needed so the PC can download files without logging in.</li>
+        <li>Check <strong>Add a README file</strong>.</li>
+        <li>Click <strong>Create repository</strong>.</li>
+    </ol>
+    <p style="margin:0 0 1em;">You can also skip ahead and just clone the ready-made repo instead of starting from scratch:</p>
+    <pre style="background:#0f172a; padding:16px; border-radius:8px; overflow-x:auto; line-height:1.5;"><code style="font-family:Consolas, monospace; color:#d7f5ee;">git clone https://github.com/abhishyk/ps-bootstrap.git</code></pre>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Step 2: Create the CMD File</h2>
+    <p style="margin:0 0 1em;">This is the file that does the real work. For now, we will keep it simple.</p>
+    <ol style="padding-left:24px; margin:0 0 1em;">
+        <li>Open your repo.</li>
+        <li>Click <strong>Add file</strong>, then <strong>Create new file</strong>.</li>
+        <li>Name the file <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">runner.cmd</code>.</li>
+        <li>Paste this:</li>
+    </ol>
+
+    <pre style="background:#0f172a; padding:16px; border-radius:8px; overflow-x:auto; line-height:1.5;"><code style="font-family:Consolas, monospace; color:#d7f5ee;">@echo off
+echo ============================
+echo Running CMD from Git
+echo ============================
+echo.
+echo Computer Name: %COMPUTERNAME%
+echo.
+pause</code></pre>
+
+    <p style="margin:0 0 1em;">Click <strong>Commit new file</strong>. Later, you can replace this content with your own commands.</p>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Step 3: Create the PowerShell Bootstrap Script</h2>
+    <p style="margin:0 0 1em;">This script checks the PC, downloads your CMD file, and runs it as Administrator.</p>
+    <ol style="padding-left:24px; margin:0 0 1em;">
+        <li>In the same repo, click <strong>Add file</strong>, then <strong>Create new file</strong>.</li>
+        <li>Name the file <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">bootstrap.ps1</code>.</li>
+        <li>Paste this full script:</li>
+    </ol>
+
+    <pre style="background:#0f172a; padding:16px; border-radius:8px; overflow-x:auto; line-height:1.5;"><code style="font-family:Consolas, monospace; color:#d7f5ee;">Clear-Host
+$psv = (Get-Host).Version.Major
+
+Write-Host "Starting system checks..." -ForegroundColor Cyan
+
+# PowerShell Language Mode
+if ($ExecutionContext.SessionState.LanguageMode -ne "FullLanguage") {
+    Write-Host "PowerShell is not running in Full Language Mode." -ForegroundColor Red
+    exit 1
+}
+
+# .NET check
+try {
+    [void][System.Math]::Sqrt(144)
+}
+catch {
+    Write-Host ".NET is not working." -ForegroundColor Red
+    exit 1
+}
+
+# TLS 1.2
+try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+}
+catch {}
+
+# Antivirus check
+try {
+    $av = Get-CimInstance -Namespace root\SecurityCenter2 -Class AntiVirusProduct |
+        Where-Object { $_.displayName -notlike "*Windows*" } |
+        Select-Object -ExpandProperty displayName
+
+    if ($av) {
+        Write-Host "Third-party Antivirus detected:" -ForegroundColor Yellow
+        $av
+    }
+}
+catch {}
+
+Write-Host "Environment checks completed.`n" -ForegroundColor Green
+
+# Download CMD from GitHub
+$cmdUrl = "https://raw.githubusercontent.com/abhishyk/ps-bootstrap/main/runner.cmd"
+$guid = [Guid]::NewGuid().Guid
+
+$isAdmin = [bool](
+    [Security.Principal.WindowsIdentity]::GetCurrent().Groups -match 'S-1-5-32-544'
+)
+
+$cmdPath = if ($isAdmin) {
+    "$env:SystemRoot\Temp\RUN_$guid.cmd"
+} else {
+    "$env:USERPROFILE\AppData\Local\Temp\RUN_$guid.cmd"
+}
+
+Write-Host "Downloading CMD file..." -ForegroundColor Cyan
+
+try {
+    $content = Invoke-RestMethod $cmdUrl
+    Set-Content -Path $cmdPath -Value $content -Encoding ASCII
+}
+catch {
+    Write-Host "Failed to download CMD file." -ForegroundColor Red
+    exit 1
+}
+
+if (-not (Test-Path $cmdPath)) {
+    Write-Host "CMD file not created." -ForegroundColor Red
+    exit 1
+}
+
+Write-Host "CMD file saved to $cmdPath"
+
+# Run CMD as Administrator
+$cmdExe = "$env:SystemRoot\System32\cmd.exe"
+
+Start-Process -FilePath $cmdExe `
+    -ArgumentList "/c `"$cmdPath`"" `
+    -Verb RunAs `
+    -Wait
+
+# Cleanup
+Remove-Item -Path $cmdPath -Force
+
+Write-Host "`nProcess completed successfully." -ForegroundColor Green</code></pre>
+
+    <p style="margin:0 0 1em;">Note that this copy of the script already points at <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">abhishyk/ps-bootstrap</code>. If you are making your own repo, replace <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">abhishyk</code> with your own GitHub username before committing.</p>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">What the Script Does, Part by Part</h2>
+    <ul style="padding-left:24px; margin:0 0 1em;">
+        <li><strong>Language Mode check</strong> — stops if PowerShell is locked down (Constrained mode), because the script would not work properly there.</li>
+        <li><strong>.NET check</strong> — makes sure .NET works on this PC.</li>
+        <li><strong>TLS 1.2</strong> — turns on TLS 1.2 so GitHub downloads work on older Windows.</li>
+        <li><strong>Antivirus check</strong> — shows a warning if a third-party antivirus is installed, since it may block the script.</li>
+        <li><strong>Download</strong> — saves <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">runner.cmd</code> with a random name in a temp folder.</li>
+        <li><strong>Run as Admin</strong> — opens the CMD file with an Administrator prompt (UAC) and waits for it to finish.</li>
+        <li><strong>Cleanup</strong> — deletes the downloaded CMD file after it finishes.</li>
+    </ul>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Step 4: Get the Raw URL</h2>
+    <ol style="padding-left:24px; margin:0 0 1em;">
+        <li>Open <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">bootstrap.ps1</code> in your repo on GitHub.</li>
+        <li>Click the <strong>Raw</strong> button.</li>
+        <li>Copy the address from the browser.</li>
+    </ol>
+    <p style="margin:0 0 1em;">For this repo, that URL is:</p>
+
+    <pre style="background:#0f172a; padding:16px; border-radius:8px; overflow-x:auto; line-height:1.5;"><code style="font-family:Consolas, monospace; color:#d7f5ee;">https://raw.githubusercontent.com/abhishyk/ps-bootstrap/refs/heads/main/bootstrap.ps1</code></pre>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Step 5: Run It on Any PC</h2>
+    <p style="margin:0 0 1em;">Open PowerShell (no need to run it as Administrator) and run:</p>
+
+    <pre style="background:#0f172a; padding:16px; border-radius:8px; overflow-x:auto; line-height:1.5;"><code style="font-family:Consolas, monospace; color:#d7f5ee;">irm https://raw.githubusercontent.com/abhishyk/ps-bootstrap/refs/heads/main/bootstrap.ps1 | iex</code></pre>
+
+    <p style="margin:0 0 1em;">Here, <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">irm</code> is short for <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">Invoke-RestMethod</code>, which downloads the text of the script. <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">iex</code> is short for <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">Invoke-Expression</code>, which runs that text.</p>
+
+    <p style="margin:0 0 1em;">The script asks for Administrator rights by itself when it starts the CMD file. Click <strong>Yes</strong> on the UAC prompt, and <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">runner.cmd</code> will run and show your computer name.</p>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Making Your Own Copy</h2>
+    <p style="margin:0 0 1em;">To build your own version instead of just testing this one, clone the repo, change the username in <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">bootstrap.ps1</code> to your own, edit <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">runner.cmd</code> to whatever you want it to run, and push it to your own public repository:</p>
+
+    <pre style="background:#0f172a; padding:16px; border-radius:8px; overflow-x:auto; line-height:1.5;"><code style="font-family:Consolas, monospace; color:#d7f5ee;">git clone https://github.com/abhishyk/ps-bootstrap.git
+cd ps-bootstrap
+# edit runner.cmd and bootstrap.ps1 as needed
+git remote set-url origin https://github.com/YOUR-USERNAME/ps-bootstrap.git
+git add .
+git commit -m "my version"
+git push -u origin main</code></pre>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Updating Your Script Later</h2>
+    <p style="margin:0 0 1em;">To change what runs on your PCs, edit only <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">runner.cmd</code> on GitHub and commit. You do not need to change <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">bootstrap.ps1</code> or the command you type. The next time you run the one-liner, it picks up the new version. GitHub caches raw files for a few minutes, so a fresh edit may take a short while to show up.</p>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Safety Tips</h2>
+    <p style="margin:0 0 1em;">This method is powerful, so please be careful with it.</p>
+    <ul style="padding-left:24px; margin:0 0 1em;">
+        <li><strong>Turn on two-factor authentication on your GitHub account.</strong> Anyone who gets into your account can change your script, and it would then run as Administrator on every PC that uses it.</li>
+        <li><strong>Never put passwords or private keys in the repo.</strong> It is public, so anyone can read it.</li>
+        <li><strong>Only run scripts you wrote or trust.</strong> Never paste an <code style="font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">irm | iex</code> command from a stranger without reading the script first.</li>
+        <li><strong>Test on a spare PC or a virtual machine</strong> before using it on a real customer or work machine.</li>
+    </ul>
+
+    <h2 style="color:#0f766e; font-size:24px; margin:1.8em 0 .5em;">Troubleshooting</h2>
+    <ul style="padding-left:24px; margin:0 0 1em;">
+        <li><strong>"Failed to download CMD file":</strong> check your internet connection and that the URL opens in a browser.</li>
+        <li><strong>"PowerShell is not running in Full Language Mode":</strong> the PC has a security policy that limits PowerShell. This script cannot run there.</li>
+        <li><strong>The UAC prompt does not appear or you click No:</strong> the CMD file will not run. Run the command again and click <strong>Yes</strong>.</li>
+        <li><strong>Antivirus blocks it:</strong> some antivirus tools block scripts that download and run files. Allow it in the antivirus settings, or test with it turned off on a test PC.</li>
+        <li><strong>A 404 error:</strong> the URL is wrong or the file was renamed. Open it in a browser first. If you see the script text, the link is good.</li>
+    </ul>
+</article>
+    </div>
+
+    <div id="footer-container"></div>
+    <script src="../script.js"></script>
+</body>
+</html>
